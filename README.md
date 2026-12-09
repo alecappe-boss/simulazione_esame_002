@@ -292,9 +292,32 @@ Filtri dell'elenco (tutti facoltativi): `stato`, `categoriaId`, `corsoId`, `dipe
 
 ## Test delle API
 
-Il file `api/mock/mock.http` contiene 69 richieste di prova per tutte le API, ciascuna con la risposta attesa. Si usa con l'estensione **REST Client** di VS Code: prima si esegue la richiesta di login (il token viene riusato dalle altre), poi le altre.
+Il file [api/mock/mock.http](api/mock/mock.http) contiene 69 richieste di prova che coprono tutte le API: casi che funzionano, errori di validazione, accessi senza token e operazioni non consentite al dipendente. Sotto ogni richiesta, in un commento, c'è la **risposta attesa** da confrontare con quella ricevuta. Si usa con l'estensione **REST Client** di VS Code.
 
-Le richieste che creano dati (corsi e assegnazioni) si ripuliscono da sole alla fine; la prima richiesta registra invece ogni volta un nuovo utente di prova, che resta nel database.
+### Preparazione
+
+1. In VS Code installa l'estensione **REST Client** (autore Huachao Mao, identificativo `humao.rest-client`).
+2. Avvia il database e l'API (vedi [Come avviare l'applicazione](#come-avviare-lapplicazione)). L'API deve rispondere su http://localhost:3000.
+3. Apri il file `api/mock/mock.http`.
+
+### Come si usa
+
+- Sopra ogni richiesta (sopra la riga con il metodo, per esempio `GET` o `POST`) compare il link **Send Request**: cliccalo, oppure premi `Ctrl+Alt+R` (su Mac `Cmd+Alt+R`) con il cursore dentro la richiesta. La risposta si apre in un pannello a lato, con codice di stato e corpo.
+- Confronta la risposta con la riga **Risposta attesa** scritta sotto il titolo della richiesta.
+- Le richieste vanno eseguite **dall'alto verso il basso**, perché alcune usano i dati creati da quelle precedenti (per esempio il corso o l'assegnazione appena creati). Se ne salti una, quelle che la usano danno errore.
+- Gli indirizzi, l'email e la password stanno in cima al file come variabili (`@baseUrl`, `@email`, `@password`). Il token non va copiato a mano: la richiesta di login è chiamata `login` (`# @name login`) e le altre lo leggono da sola.
+
+### Ordine consigliato
+
+1. **Referente** (è l'utente predefinito, `laura.conti@academy.it`): esegui prima la richiesta **Login** e poi tutte quelle fino alle **Statistiche** comprese: registrazione, utente collegato, categorie, dipendenti, corsi e assegnazioni. Il corso creato viene eliminato poco dopo; le due assegnazioni create servono invece alle sezioni successive.
+2. **Dipendente**: arrivato alle richieste con "(dipendente)" nel titolo (**Area dipendente** e **Operazioni non consentite al dipendente**), in cima al file cambia `@email` in `marco.rossi@academy.it`, **rifai la richiesta di Login** (così il token è quello di Marco) e poi esegui quelle sezioni.
+3. **Pulizia**: ricambia `@email` in `laura.conti@academy.it`, rifai il login ed esegui la sezione **Pulizia (referente)**. Elimina le assegnazioni create nei passi precedenti.
+
+Il cambio di utente (passi 2 e 3) è l'unica cosa da fare a mano: serve perché il token dipende da chi ha fatto il login e le operazioni "non consentite" vanno provate con il ruolo sbagliato.
+
+### Cosa lascia nel database
+
+Alla fine delle richieste i corsi e le assegnazioni creati vengono eliminati e il database torna come prima. Fa eccezione la **registrazione**: ogni volta crea un nuovo utente di prova (con l'email `anna.gallo.<numero>@academy.it`), che resta e compare nell'elenco dei dipendenti. Per toglierlo si ripristina il database (`docker compose down -v` e poi `docker compose up -d`).
 
 ## Limiti noti
 
