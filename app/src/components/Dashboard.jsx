@@ -30,8 +30,8 @@ function Dashboard({ utente, onEsci }) {
 
     return (
         <div className="flex min-h-screen flex-col bg-muted md:flex-row">
-            <aside className="flex w-full shrink-0 flex-col gap-6 bg-slate-900 p-4 text-slate-200 md:sticky md:top-0 md:h-screen md:w-60">
-                <div className="flex items-center gap-3 px-2 pt-2">
+            <aside className="flex w-full shrink-0 flex-col gap-3 bg-slate-900 p-3 md:gap-6 md:p-4 text-slate-200 md:sticky md:top-0 md:h-screen md:w-60">
+                <div className="flex items-center gap-3 px-2 pt-1 md:pt-2">
                     <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                         <GraduationCap className="size-5" />
                     </div>
@@ -39,9 +39,15 @@ function Dashboard({ utente, onEsci }) {
                         <div className="font-semibold text-white">Academy</div>
                         <div className="text-xs text-slate-400">Formazione aziendale</div>
                     </div>
+                    <div className="ml-auto flex items-center gap-2 md:hidden">
+                        <div className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">{iniziali}</div>
+                        <button onClick={onEsci} title="Esci" className="rounded-md p-2 text-slate-300 hover:bg-slate-700 hover:text-white">
+                            <LogOut className="size-4" />
+                        </button>
+                    </div>
                 </div>
 
-                <nav className="flex flex-1 flex-row flex-wrap gap-1 md:flex-col">
+                <nav className="flex flex-1 flex-row gap-1 overflow-x-auto md:flex-col md:overflow-visible">
                     {["Dashboard", ...voci].map((voce) => {
                         const Icona = icone[voce];
                         return (
@@ -49,7 +55,7 @@ function Dashboard({ utente, onEsci }) {
                                 key={voce}
                                 onClick={() => setPagina(voce)}
                                 className={
-                                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors " +
+                                    "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm md:gap-3 font-medium transition-colors " +
                                     (pagina === voce
                                         ? "bg-primary text-primary-foreground"
                                         : "text-slate-300 hover:bg-slate-800 hover:text-white")
@@ -62,7 +68,7 @@ function Dashboard({ utente, onEsci }) {
                     })}
                 </nav>
 
-                <div className="flex items-center gap-3 rounded-lg bg-slate-800 p-3">
+                <div className="hidden items-center gap-3 rounded-lg bg-slate-800 p-3 md:flex">
                     <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
                         {iniziali}
                     </div>
