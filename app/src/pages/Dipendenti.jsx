@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import Messaggio from "./Messaggio";
-import Pagina from "./Pagina";
-import TabellaCard from "./TabellaCard";
+import Messaggio from "@/components/Messaggio";
+import Pagina from "@/components/Pagina";
+import TabellaCard from "@/components/TabellaCard";
 
 function Dipendenti() {
     const token = localStorage.getItem("token");

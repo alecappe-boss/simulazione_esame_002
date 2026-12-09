@@ -3,11 +3,11 @@ import { AlertTriangle, CheckCircle2, ClipboardList, Percent } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formattaData } from "@/lib/formatta";
-import Indicatore from "./Indicatore";
-import Messaggio from "./Messaggio";
-import StatoBadge from "./StatoBadge";
-import TabellaCard from "./TabellaCard";
-import Vuoto from "./Vuoto";
+import Indicatore from "@/components/Indicatore";
+import Messaggio from "@/components/Messaggio";
+import StatoBadge from "@/components/StatoBadge";
+import TabellaCard from "@/components/TabellaCard";
+import Vuoto from "@/components/Vuoto";
 
 function DashboardDipendente({ vaiA }) {
     const token = localStorage.getItem("token");

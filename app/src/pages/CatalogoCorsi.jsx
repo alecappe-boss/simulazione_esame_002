@@ -6,13 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import Campo from "./Campo";
-import Filtri from "./Filtri";
-import Modale from "./Modale";
-import Pagina from "./Pagina";
-import TabellaCard from "./TabellaCard";
-import Messaggio from "./Messaggio";
-import StatoBadge from "./StatoBadge";
+import Campo from "@/components/Campo";
+import Filtri from "@/components/Filtri";
+import Modale from "@/components/Modale";
+import Pagina from "@/components/Pagina";
+import TabellaCard from "@/components/TabellaCard";
+import Messaggio from "@/components/Messaggio";
+import StatoBadge from "@/components/StatoBadge";
 
 function CatalogoCorsi() {
     const token = localStorage.getItem("token");

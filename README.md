@@ -51,7 +51,8 @@ Browser (React)  --fetch /api/...-->  API (Express)  --SQL-->  PostgreSQL
 └── app/
     └── src/
         ├── App.jsx           login, registrazione o applicazione
-        ├── components/       pagine e componenti (Dashboard, Assegnazioni, ...)
+        ├── pages/            le pagine (Login, Dashboard, Assegnazioni, ...)
+        ├── components/       pezzi riutilizzabili (Modale, Filtri, StatoBadge, ...)
         │   └── ui/           componenti di base shadcn/ui
         └── lib/              funzioni di supporto (formato delle date)
 ```

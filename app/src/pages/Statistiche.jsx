@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import Campo from "./Campo";
-import Filtri from "./Filtri";
-import Pagina from "./Pagina";
-import TabellaCard from "./TabellaCard";
-import Vuoto from "./Vuoto";
+import Campo from "@/components/Campo";
+import Filtri from "@/components/Filtri";
+import Pagina from "@/components/Pagina";
+import TabellaCard from "@/components/TabellaCard";
+import Vuoto from "@/components/Vuoto";
 import { formattaMese } from "@/lib/formatta";
-import Messaggio from "./Messaggio";
+import Messaggio from "@/components/Messaggio";
 
 function Statistiche() {
     const token = localStorage.getItem("token");

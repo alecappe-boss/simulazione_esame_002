@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import AuthLayout from "./AuthLayout";
-import Campo from "./Campo";
-import Messaggio from "./Messaggio";
+import AuthLayout from "@/components/AuthLayout";
+import Campo from "@/components/Campo";
+import Messaggio from "@/components/Messaggio";
 
 function Login({ onLogin, onVaiARegistrazione, successo }) {
     const [email, setEmail] = useState("");
