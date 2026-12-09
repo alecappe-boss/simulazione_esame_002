@@ -121,7 +121,9 @@ function DashboardDipendente({ vaiA }) {
                                         <TableCell>{formattaData(a.dataScadenza)}</TableCell>
                                         <TableCell><StatoBadge testo={a.stato} /></TableCell>
                                         <TableCell className="text-right">
-                                            <Button size="sm" onClick={() => completa(a.id)}>Completa</Button>
+                                            {a.stato === "Assegnato" && (
+                                                <Button size="sm" onClick={() => completa(a.id)}>Completa</Button>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))}
