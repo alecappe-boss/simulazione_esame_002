@@ -322,6 +322,6 @@ Alla fine delle richieste i corsi e le assegnazioni creati vengono eliminati e i
 ## Limiti noti
 
 - **Deploy**: non è stato fatto. Il file `app/vercel.json` contiene un indirizzo di esempio per l'API, da sostituire se si pubblica.
-- **Schermi piccoli**: l'interfaccia è pensata per il computer. Sul telefono le tabelle larghe scorrono in orizzontale.
+- **Schermi piccoli**: l'interfaccia si adatta al telefono (menu compatto in alto con voci scorrevoli, filtri su due colonne). Le tabelle larghe, come quella delle assegnazioni, scorrono in orizzontale.
 - **Dashboard**: i numeri sono calcolati nel browser a partire dall'elenco delle assegnazioni. Con moltissime assegnazioni sarebbe meglio calcolarli nel database.
 - **Registrazione**: crea sempre un Dipendente; un Referente si inserisce direttamente nel database.
