@@ -1,0 +1,77 @@
+-- Dati iniziali Academy (da eseguire dopo schema.sql).
+-- Tutti gli utenti hanno password: Password123!
+
+INSERT INTO utenti (nome, cognome, email, password, ruolo, archiviato) VALUES
+('Laura', 'Conti', 'laura.conti@academy.it', '$2a$12$/NeAbTA0IpwI3dIUTKf/H.8jYqaUr43RvqqEwgsPY27kyxHGn9JB2', 'Referente', FALSE),
+('Davide', 'Fontana', 'davide.fontana@academy.it', '$2a$12$ah8.W/QANf3CaTzoSvy2VOVk043dzBKOwKj2a9sWdpKcbv1GFSXzi', 'Referente', FALSE),
+('Marco', 'Rossi', 'marco.rossi@academy.it', '$2a$12$5HyPj6AVf7HNSo6rZb58QeKT2l.A.w86VDKNKfT5mUHz4bEKjyDxC', 'Dipendente', FALSE),
+('Giulia', 'Bianchi', 'giulia.bianchi@academy.it', '$2a$12$wyRv12Dn6J4ogypawH/hgO4PuqDt/p5JatUE8FuSRQsv/99gnlmFu', 'Dipendente', FALSE),
+('Luca', 'Verdi', 'luca.verdi@academy.it', '$2a$12$VxsWa2JE2cfgbnl8En887eurwcXxmnHbGpP7EikL.meFo8xrt9x5e', 'Dipendente', FALSE),
+('Elena', 'Russo', 'elena.russo@academy.it', '$2a$12$fpEknwhcMtjUnquWvLgmz.Pu.NEgJzVy23lSiVjTKggx88YzLLW0y', 'Dipendente', FALSE),
+('Paolo', 'Gallo', 'paolo.gallo@academy.it', '$2a$12$qVnXU6BvrKyZ6W.tgRo2o./jBd2paig13K5m/LBnVkLbKyM..ITLy', 'Dipendente', FALSE),
+('Sofia', 'Greco', 'sofia.greco@academy.it', '$2a$12$OUBNHVcwvX/RAElSLAtRz.pPVjoXl5z/IIg0zcuZOk2bZfUm8Axwm', 'Dipendente', FALSE),
+('Andrea', 'Neri', 'andrea.neri@academy.it', '$2a$12$w/tg170679m0dmnUaSiRpOrO4z9MSrqOO7wx3w0O1lFwuH4pH9tDK', 'Dipendente', FALSE),
+('Roberto', 'Galli', 'roberto.galli@academy.it', '$2a$12$8IsVhSFjtafaxXzqr3fl9ewgodTk/9HpXOjTIOtDw8tRUBRiRNMIS', 'Dipendente', TRUE),
+('Chiara', 'Moretti', 'chiara.moretti@academy.it', '$2a$12$mOUSIKGManb8l7Usx8lUCOw2yrF72p0W/NmWhSvwPCI3WIAehDsyy', 'Dipendente', FALSE);
+
+INSERT INTO categorie (nome, descrizione) VALUES
+('Sicurezza', 'Salute e sicurezza sul lavoro, emergenze e primo soccorso.'),
+('Informatica', 'Strumenti digitali, basi di dati e sicurezza informatica.'),
+('Compliance', 'Normativa, protezione dei dati ed etica aziendale.'),
+('Soft skill', 'Competenze trasversali: comunicazione, organizzazione, leadership.'),
+('Lingue', 'Corsi di lingua straniera per uso professionale.');
+
+INSERT INTO corsi (titolo, descrizione, categoria_id, durata_ore, obbligatorio, attivo) VALUES
+('Antincendio e primo soccorso', 'Procedure di emergenza, uso degli estintori e manovre di primo soccorso.', 1, 8.0, TRUE, TRUE),
+('Sicurezza sul lavoro - formazione generale', 'Corso base obbligatorio su rischi e prevenzione (D.Lgs. 81/08).', 1, 4.0, TRUE, TRUE),
+('Introduzione a SQL', 'Interrogare un database relazionale con SELECT, JOIN e GROUP BY.', 2, 12.0, FALSE, TRUE),
+('Excel avanzato', 'Tabelle pivot, formule avanzate e analisi dei dati.', 2, 6.0, FALSE, TRUE),
+('Sicurezza informatica: riconoscere il phishing', 'Come riconoscere e segnalare email e messaggi fraudolenti.', 2, 2.0, TRUE, TRUE),
+('Codice etico e anticorruzione', 'Il modello organizzativo 231 e le regole di condotta aziendali.', 3, 2.0, TRUE, TRUE),
+('GDPR e protezione dei dati personali', 'Principi del regolamento europeo e gestione dei dati in azienda.', 3, 3.0, TRUE, TRUE),
+('Smart working e benessere digitale', 'Buone pratiche per lavorare da remoto in modo efficace e sano.', 4, 1.5, FALSE, TRUE),
+('Leadership per nuovi responsabili', 'Percorso per chi guida un team per la prima volta (edizione chiusa).', 4, 10.0, FALSE, FALSE),
+('Gestione del tempo e delle priorità', 'Metodi per pianificare il lavoro e gestire le urgenze.', 4, 3.5, FALSE, TRUE),
+('Comunicazione efficace', 'Tecniche di comunicazione e ascolto attivo nei team di lavoro.', 4, 5.0, FALSE, TRUE),
+('Tedesco base A1', 'Corso introduttivo di tedesco (non più erogato).', 5, 15.0, FALSE, FALSE),
+('Inglese business B1', 'Inglese professionale: email, riunioni e presentazioni.', 5, 20.0, FALSE, TRUE);
+
+INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento) VALUES
+(2, 3, '2026-07-06', '2026-07-31', 'Completato', '2026-07-22'),
+(2, 4, '2026-07-06', '2026-07-31', 'Completato', '2026-07-15'),
+(2, 5, '2026-07-06', '2026-07-31', 'Scaduto', NULL),
+(2, 10, '2026-07-06', '2026-07-31', 'Completato', '2026-07-20'),
+(6, 6, '2026-07-13', '2026-08-14', 'Completato', '2026-08-03'),
+(6, 7, '2026-07-13', '2026-08-14', 'Completato', '2026-08-10'),
+(6, 10, '2026-07-13', '2026-08-14', 'Completato', '2026-08-05'),
+(1, 3, '2026-09-07', '2026-10-09', 'Completato', '2026-09-29'),
+(1, 4, '2026-09-07', '2026-10-09', 'Scaduto', NULL),
+(1, 8, '2026-09-07', '2026-10-09', 'Completato', '2026-10-01'),
+(1, 9, '2026-09-07', '2026-10-09', 'Annullato', NULL),
+(7, 5, '2026-09-14', '2026-10-16', 'Completato', '2026-10-08'),
+(7, 6, '2026-09-14', '2026-10-16', 'Completato', '2026-09-30'),
+(7, 7, '2026-09-14', '2026-10-16', 'Scaduto', NULL),
+(4, 8, '2026-09-21', '2026-11-20', 'Completato', '2026-11-12'),
+(5, 3, '2026-10-05', '2026-10-30', 'Completato', '2026-10-19'),
+(5, 4, '2026-10-05', '2026-10-30', 'Completato', '2026-10-27'),
+(5, 5, '2026-10-05', '2026-10-30', 'Scaduto', NULL),
+(5, 6, '2026-10-05', '2026-10-30', 'Completato', '2026-10-12'),
+(5, 7, '2026-10-05', '2026-10-30', 'Scaduto', NULL),
+(5, 9, '2026-10-05', '2026-10-30', 'Completato', '2026-10-28'),
+(11, 3, '2026-10-12', '2026-11-27', 'Completato', '2026-11-10'),
+(11, 6, '2026-10-12', '2026-11-27', 'Scaduto', NULL),
+(9, 9, '2026-10-19', '2026-12-18', 'Completato', '2026-11-30'),
+(3, 4, '2026-11-02', '2026-12-18', 'Assegnato', NULL),
+(3, 5, '2026-11-02', '2026-12-18', 'Completato', '2026-11-27'),
+(3, 8, '2026-11-02', '2026-12-18', 'Assegnato', NULL),
+(10, 7, '2026-11-09', '2026-12-04', 'Scaduto', NULL),
+(13, 3, '2026-11-09', '2027-02-26', 'Assegnato', NULL),
+(13, 6, '2026-11-09', '2027-02-26', 'Assegnato', NULL),
+(6, 8, '2026-11-16', '2026-12-11', 'Completato', '2026-12-01'),
+(6, 9, '2026-11-16', '2026-12-11', 'Assegnato', NULL),
+(12, 5, '2026-11-16', '2027-01-29', 'Annullato', NULL),
+(7, 3, '2026-12-01', '2026-12-23', 'Assegnato', NULL),
+(7, 4, '2026-12-01', '2026-12-23', 'Completato', '2026-12-07'),
+(7, 8, '2026-12-01', '2026-12-23', 'Assegnato', NULL),
+(1, 5, '2026-12-02', '2027-01-15', 'Assegnato', NULL),
+(4, 7, '2026-12-03', '2027-01-22', 'Assegnato', NULL);

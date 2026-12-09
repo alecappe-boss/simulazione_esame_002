@@ -1,0 +1,594 @@
+# Richieste di prova per l'API, da eseguire con l'estensione REST Client di VS Code.
+# Clicca su "Send Request" sopra ogni richiesta per inviarla.
+# Prima avvia il database (docker compose up -d) e l'API (cd api && npm run dev).
+
+@baseUrl = http://localhost:3000/api
+
+# Credenziali di un utente dei dati di test (db/seed.sql)
+# Referente: laura.conti@academy.it. Dipendente: marco.rossi@academy.it
+# Per provare l'altro ruolo cambia @email e rifai il login.
+@email = laura.conti@academy.it
+@password = Password123!
+
+# Token restituito dall'ultimo login: esegui prima la richiesta di login.
+# Le API autenticate lo ricevono nell'header:  Authorization: Bearer {{token}}
+# Va dichiarato qui e non dopo una richiesta: REST Client considera corpo della
+# richiesta tutto ciò che sta prima del "###" successivo, commenti compresi.
+@token = {{login.response.body.token}}
+
+### Registrazione: crea un nuovo utente con ruolo Dipendente
+# {{$timestamp}} viene sostituito da REST Client con l'ora corrente in secondi,
+# così ogni invio usa un'email diversa e non si ottiene 409 "Email già registrata".
+# Risposta attesa: 201 { id, nome, cognome, email, ruolo }
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nome": "Anna",
+  "cognome": "Gallo",
+  "email": "anna.gallo.{{$timestamp}}@academy.it",
+  "password": "Password123!"
+}
+
+### Registrazione con email già registrata
+# Risposta attesa: 409 "Email già registrata"
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nome": "Marco",
+  "cognome": "Rossi",
+  "email": "marco.rossi@academy.it",
+  "password": "Password123!"
+}
+
+### Registrazione con password troppo corta
+# Risposta attesa: 400 "La password deve avere almeno 8 caratteri"
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nome": "Anna",
+  "cognome": "Gallo",
+  "email": "anna.corta@academy.it",
+  "password": "abc"
+}
+
+### Login: email e password nel corpo JSON, il tipo di contenuto negli header
+# Risposta attesa: 200 { token, utente: { id, nome, cognome, email, ruolo } }, oppure 401 "Credenziali non valide"
+# "@name login" dà un nome alla richiesta: le richieste successive possono leggere
+# il token con {{login.response.body.token}} (vedi la variabile @token qui sopra).
+# @name login
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Login con password errata: deve rispondere 401 "Credenziali non valide"
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "{{email}}",
+  "password": "sbagliata"
+}
+
+### Login di un utente archiviato: deve rispondere 401 "Credenziali non valide"
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "roberto.galli@academy.it",
+  "password": "{{password}}"
+}
+
+### Utente collegato: richiesta autenticata con il token JWT
+# Esegui prima la richiesta di login, che valorizza {{token}}.
+# Risposta attesa: 200 { id, nome, cognome, email, ruolo }
+# Senza header Authorization o con un token non valido: 401
+GET {{baseUrl}}/utenti/me
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Utente collegato senza token: deve rispondere 401 "Token mancante"
+GET {{baseUrl}}/utenti/me
+Accept: application/json
+
+
+### Categorie: elenco delle categorie dei corsi (richiede il token)
+# Esegui prima la richiesta di login.
+# Risposta attesa: 200 [ { id, nome, descrizione }, ... ] con 5 categorie
+GET {{baseUrl}}/categorie
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Categorie senza token: deve rispondere 401 "Token mancante"
+GET {{baseUrl}}/categorie
+Accept: application/json
+
+
+### Dipendenti: elenco dei dipendenti non archiviati (referente)
+# Risposta attesa: 200 con id, nome, cognome ed email di ogni dipendente
+GET {{baseUrl}}/dipendenti
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Corsi: elenco del catalogo (referente)
+# Richiede il token del referente: esegui prima la richiesta di login.
+# Risposta attesa: 200 [ { id, titolo, descrizione, categoriaId, categoria, durataOre, obbligatorio, attivo }, ... ] con 13 corsi
+# Con il token di un dipendente: 403 "Operazione non consentita per il tuo ruolo"
+GET {{baseUrl}}/corsi
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Corsi: elenco filtrato per categoria e stato (categoria 4 = Soft skill, solo attivi)
+# Risposta attesa: 200 con 3 corsi
+GET {{baseUrl}}/corsi?categoriaId=4&attivo=true
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Corsi: elenco dei corsi non attivi
+# Risposta attesa: 200 con 2 corsi
+GET {{baseUrl}}/corsi?attivo=false
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Corsi: filtro non valido, deve rispondere 400 "categoriaId non valido"
+GET {{baseUrl}}/corsi?categoriaId=abc
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Corsi senza token: deve rispondere 401 "Token mancante"
+GET {{baseUrl}}/corsi
+Accept: application/json
+
+### Corsi: dettaglio di un corso
+# Risposta attesa: 200 { id, titolo, descrizione, categoriaId, categoria, durataOre, obbligatorio, attivo }
+GET {{baseUrl}}/corsi/5
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Corsi: dettaglio di un corso inesistente, deve rispondere 404 "Corso non trovato"
+GET {{baseUrl}}/corsi/9999
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Corsi: creazione di un corso (sempre attivo alla creazione)
+# Risposta attesa: 201 con il corso creato.
+# "@name nuovoCorso" permette alle richieste successive di leggerne l'id.
+# @name nuovoCorso
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titolo": "Corso di prova",
+  "descrizione": "Creato da mock.http",
+  "categoriaId": 2,
+  "durataOre": 3.5,
+  "obbligatorio": false
+}
+
+### Corsi: creazione senza titolo, deve rispondere 400 "Il titolo è obbligatorio"
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "categoriaId": 2,
+  "durataOre": 3
+}
+
+### Corsi: creazione con durata zero, deve rispondere 400 "La durata deve essere un numero maggiore di zero"
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titolo": "Durata zero",
+  "categoriaId": 2,
+  "durataOre": 0
+}
+
+### Corsi: creazione con categoria inesistente, deve rispondere 400 "Categoria inesistente"
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titolo": "Categoria sbagliata",
+  "categoriaId": 99,
+  "durataOre": 2
+}
+
+### Corsi: modifica del corso creato sopra (vanno inviati tutti i campi)
+# Risposta attesa: 200 con il corso aggiornato
+PUT {{baseUrl}}/corsi/{{nuovoCorso.response.body.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titolo": "Corso di prova (modificato)",
+  "descrizione": "Modificato da mock.http",
+  "categoriaId": 3,
+  "durataOre": 4,
+  "obbligatorio": true
+}
+
+### Corsi: disattivazione del corso creato sopra
+# Risposta attesa: 200 con "attivo": false
+PUT {{baseUrl}}/corsi/{{nuovoCorso.response.body.id}}/disattiva
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Corsi: eliminazione di un corso con assegnazioni collegate
+# Risposta attesa: 409 "Impossibile eliminare il corso: ha assegnazioni collegate. Puoi disattivarlo."
+DELETE {{baseUrl}}/corsi/5
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Corsi: eliminazione del corso creato sopra (senza assegnazioni)
+# Risposta attesa: 204 senza corpo
+DELETE {{baseUrl}}/corsi/{{nuovoCorso.response.body.id}}
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### Assegnazioni: elenco (referente)
+# Richiede il token del referente: esegui prima la richiesta di login.
+# Risposta attesa: 200 [ { id, corsoId, corso, categoriaId, categoria, durataOre, dipendenteId,
+#   dipendenteNome, dipendenteCognome, dataAssegnazione, dataScadenza, stato, dataCompletamento }, ... ]
+# - Referente (laura.conti@academy.it): 38 assegnazioni, tutte
+# - Dipendente (cambia @email in marco.rossi@academy.it e rifai il login): 6 assegnazioni, solo le sue
+# Senza token: 401 "Token mancante"
+GET {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Assegnazioni senza token: deve rispondere 401 "Token mancante"
+GET {{baseUrl}}/assegnazioni-corsi
+Accept: application/json
+
+### Assegnazioni: filtro per stato (Assegnato, Completato, Scaduto, Annullato)
+# Risposta attesa: 200 con 7 assegnazioni scadute
+GET {{baseUrl}}/assegnazioni-corsi?stato=Scaduto
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Assegnazioni: filtro per categoria e stato (categoria 1 = Sicurezza)
+# Risposta attesa: 200 con le assegnazioni completate della categoria Sicurezza
+GET {{baseUrl}}/assegnazioni-corsi?categoriaId=1&stato=Completato
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Assegnazioni: filtro per corso
+# Risposta attesa: 200 con le assegnazioni del corso 1
+GET {{baseUrl}}/assegnazioni-corsi?corsoId=1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Assegnazioni: filtro per dipendente (solo referenti)
+# Risposta attesa: 200 con le 6 assegnazioni di Marco (id 3)
+GET {{baseUrl}}/assegnazioni-corsi?dipendenteId=3
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Assegnazioni: filtro per periodo di scadenza
+# Risposta attesa: 200 con le assegnazioni che scadono a dicembre 2026
+GET {{baseUrl}}/assegnazioni-corsi?scadenzaDa=2026-12-01&scadenzaA=2026-12-31
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Assegnazioni: stato non valido, deve rispondere 400 "stato non valido (...)"
+GET {{baseUrl}}/assegnazioni-corsi?stato=Boh
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Assegnazioni: dettaglio di un'assegnazione (referente)
+# Risposta attesa: 200 con l'assegnazione 4 (di Roberto Galli)
+# Con il token di un dipendente: 404 "Assegnazione non trovata" se non è sua
+GET {{baseUrl}}/assegnazioni-corsi/4
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Assegnazioni: creazione (referente), corso 4 (Excel avanzato) a Marco (id 3)
+# Se non invii "dataAssegnazione", vale oggi. Stato iniziale: Assegnato.
+# Risposta attesa: 201 con l'assegnazione creata
+# Ripetuta prima di averla eliminata: 409 "Il dipendente ha già questo corso assegnato e non completato"
+# @name nuovaAssegnazione
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": 4,
+  "dipendenteId": 3,
+  "dataScadenza": "2027-12-31"
+}
+
+### Assegnazioni: creazione con un corso non attivo (corso 9)
+# Risposta attesa: 409 "Il corso non è attivo: non può essere assegnato"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": 9,
+  "dipendenteId": 3,
+  "dataScadenza": "2027-12-31"
+}
+
+### Assegnazioni: creazione con scadenza precedente alla data di assegnazione
+# Risposta attesa: 400 "La data di scadenza non può essere precedente alla data di assegnazione"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": 4,
+  "dipendenteId": 3,
+  "dataAssegnazione": "2027-06-01",
+  "dataScadenza": "2027-05-01"
+}
+
+### Assegnazioni: creazione per un dipendente archiviato (Roberto Galli, id 10)
+# Risposta attesa: 400 "Dipendente non valido"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": 4,
+  "dipendenteId": 10,
+  "dataScadenza": "2027-12-31"
+}
+
+### Assegnazioni: modifica dell'assegnazione creata sopra (referente)
+# Vanno inviati dataAssegnazione, dataScadenza e stato. Con stato "Completato" serve
+# anche dataCompletamento. Con "Assegnato" o "Scaduto" lo stato dipende dalla scadenza.
+# Risposta attesa: 200 con l'assegnazione aggiornata
+PUT {{baseUrl}}/assegnazioni-corsi/{{nuovaAssegnazione.response.body.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "dataAssegnazione": "2026-12-09",
+  "dataScadenza": "2028-01-31",
+  "stato": "Assegnato"
+}
+
+### Assegnazioni: modifica con stato Completato senza data di completamento
+# Risposta attesa: 400 "Per lo stato Completato serve la data di completamento"
+PUT {{baseUrl}}/assegnazioni-corsi/{{nuovaAssegnazione.response.body.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "dataAssegnazione": "2026-12-09",
+  "dataScadenza": "2028-01-31",
+  "stato": "Completato"
+}
+
+### Assegnazioni: creazione di una seconda assegnazione da annullare (corso 4 a Sofia, id 8)
+# Risposta attesa: 201 con l'assegnazione creata
+# @name assegnazioneDaAnnullare
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": 4,
+  "dipendenteId": 8,
+  "dataScadenza": "2027-12-31"
+}
+
+### Assegnazioni: annullamento della seconda assegnazione (referente)
+# Risposta attesa: 200 con stato "Annullato"
+PUT {{baseUrl}}/assegnazioni-corsi/{{assegnazioneDaAnnullare.response.body.id}}/annulla
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### Statistiche: completamento per mese e categoria (referente)
+# Richiede il token del referente: esegui prima la richiesta di login.
+# Risposta attesa: 200 [ { mese, categoriaId, categoria, numeroAssegnazioni, numeroCompletamenti,
+#   percentualeCompletamento }, ... ] con 14 righe
+# Con il token di un dipendente: 403 "Operazione non consentita per il tuo ruolo"
+GET {{baseUrl}}/statistiche/academy
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Statistiche senza token: deve rispondere 401 "Token mancante"
+GET {{baseUrl}}/statistiche/academy
+Accept: application/json
+
+### Statistiche: filtro per mese
+# Risposta attesa: 200 con le righe di ottobre 2026
+GET {{baseUrl}}/statistiche/academy?mese=2026-10
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Statistiche: filtro per periodo (da settembre a ottobre 2026)
+# Risposta attesa: 200 con le righe dei due mesi
+GET {{baseUrl}}/statistiche/academy?da=2026-09&a=2026-10
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Statistiche: filtro per categoria
+# Risposta attesa: 200 solo con la categoria 1 (Sicurezza)
+GET {{baseUrl}}/statistiche/academy?categoriaId=1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Statistiche: filtro per dipendente
+# Risposta attesa: 200 solo con le assegnazioni di Marco (id 3)
+GET {{baseUrl}}/statistiche/academy?dipendenteId=3
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Statistiche: filtri combinati
+# Risposta attesa: 200 con una riga: 2026-10, Informatica, 1 assegnazione, 1 completamento, 100
+GET {{baseUrl}}/statistiche/academy?mese=2026-10&categoriaId=2&dipendenteId=3
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Statistiche: mese non valido, deve rispondere 400 "mese deve essere nel formato AAAA-MM"
+GET {{baseUrl}}/statistiche/academy?mese=2026-13
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### Area dipendente (dipendente): elenco delle proprie assegnazioni
+# Cambia @email in marco.rossi@academy.it, rifai il login e poi esegui le richieste
+# di questa sezione.
+# Risposta attesa: 200 con 7 assegnazioni, tutte di Marco (le 6 del seed più quella creata sopra)
+GET {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Area dipendente (dipendente): il filtro per un altro dipendente viene ignorato
+# Risposta attesa: 200 con le sole assegnazioni di Marco, anche se chiede dipendenteId=4
+GET {{baseUrl}}/assegnazioni-corsi?dipendenteId=4
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Area dipendente (dipendente): dettaglio di una propria assegnazione
+# Risposta attesa: 200 con l'assegnazione 1
+GET {{baseUrl}}/assegnazioni-corsi/1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Area dipendente (dipendente): dettaglio di un'assegnazione di un altro dipendente
+# Risposta attesa: 404 "Assegnazione non trovata" (la 4 è di Roberto Galli)
+GET {{baseUrl}}/assegnazioni-corsi/4
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Area dipendente (dipendente): completamento dell'assegnazione creata sopra
+# Risposta attesa: 200 con stato "Completato" e dataCompletamento = oggi
+PUT {{baseUrl}}/assegnazioni-corsi/{{nuovaAssegnazione.response.body.id}}/completa
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Area dipendente (dipendente): completamento di un corso già completato
+# Risposta attesa: 409 "Non si può completare un corso in stato Completato"
+PUT {{baseUrl}}/assegnazioni-corsi/{{nuovaAssegnazione.response.body.id}}/completa
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Area dipendente (dipendente): completamento di un'assegnazione di un altro dipendente
+# Risposta attesa: 404 "Assegnazione non trovata"
+PUT {{baseUrl}}/assegnazioni-corsi/4/completa
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Operazioni non consentite al dipendente (dipendente): elenco dei corsi
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+GET {{baseUrl}}/corsi
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Operazioni non consentite al dipendente (dipendente): creazione di un corso
+# Risposta attesa: 403
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titolo": "Non consentito",
+  "categoriaId": 2,
+  "durataOre": 2
+}
+
+### Operazioni non consentite al dipendente (dipendente): creazione di un'assegnazione
+# Risposta attesa: 403
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corsoId": 4,
+  "dipendenteId": 3,
+  "dataScadenza": "2027-12-31"
+}
+
+### Operazioni non consentite al dipendente (dipendente): annullamento di un'assegnazione
+# Risposta attesa: 403
+PUT {{baseUrl}}/assegnazioni-corsi/{{assegnazioneDaAnnullare.response.body.id}}/annulla
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Operazioni non consentite al dipendente (dipendente): statistiche
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+GET {{baseUrl}}/statistiche/academy
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### Pulizia (referente): annullamento di un'assegnazione già completata
+# Torna a @email = laura.conti@academy.it e rifai il login, poi esegui le richieste di questa sezione.
+# Risposta attesa: 409 "Non si può annullare un'assegnazione in stato Completato"
+PUT {{baseUrl}}/assegnazioni-corsi/{{nuovaAssegnazione.response.body.id}}/annulla
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Pulizia (referente): completamento con il token del referente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+PUT {{baseUrl}}/assegnazioni-corsi/{{nuovaAssegnazione.response.body.id}}/completa
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Pulizia (referente): eliminazione di un'assegnazione completata
+# Un'assegnazione completata fa parte dello storico: non si può eliminare (la 1 è di Marco).
+# Risposta attesa: 409 "Non si può eliminare un'assegnazione in stato Completato"
+DELETE {{baseUrl}}/assegnazioni-corsi/1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Pulizia (referente): la prima assegnazione creata torna "Assegnato" (così si può eliminare)
+# Risposta attesa: 200 con stato "Assegnato" e dataCompletamento null
+PUT {{baseUrl}}/assegnazioni-corsi/{{nuovaAssegnazione.response.body.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "dataAssegnazione": "2026-12-09",
+  "dataScadenza": "2028-01-31",
+  "stato": "Assegnato"
+}
+
+### Pulizia (referente): eliminazione della prima assegnazione creata
+# Risposta attesa: 204 senza corpo
+DELETE {{baseUrl}}/assegnazioni-corsi/{{nuovaAssegnazione.response.body.id}}
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Pulizia (referente): eliminazione della seconda assegnazione creata
+# Risposta attesa: 204 senza corpo
+DELETE {{baseUrl}}/assegnazioni-corsi/{{assegnazioneDaAnnullare.response.body.id}}
+Authorization: Bearer {{token}}
+Accept: application/json
