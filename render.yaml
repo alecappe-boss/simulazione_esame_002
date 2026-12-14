@@ -26,7 +26,7 @@ services:
         value: 1h
 
   - type: web
-    name: academy-app
+    name: ale-cappe-simulazione002
     runtime: static
     rootDir: app
     buildCommand: npm install && npm run build
